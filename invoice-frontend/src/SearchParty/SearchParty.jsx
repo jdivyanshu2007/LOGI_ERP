@@ -14,13 +14,15 @@ function SearchParty(){
 	const [selectedValue, setSelectedValue] = useState("SHIPPER");
 	const [loading,setLoading] = useState(0);
 	const [result,setResult] = useState([]);
-	const handleChange = (event) => {
-		setSelectedValue(event.target.value);
-	};
-	const handleSearch = async (e) => {
+	const [query,setQuery] = useState("");
+	const handleChange = async (e) => {
+		const value = e.target.value;
+		setSelectedValue(value);
+		const url = value === "SHIPPER" ? `http://localhost:8080/api/shipper/${query}` : `http://localhost:8080/api/consignee/${query}`;
+		console.log(url);
 		try{
 			setLoading(1);
-			const response = await fetch(`http://localhost:8080/api/shipper/${e.target.value}`,{
+			const response = await fetch(`${url}`,{
 					method:"GET",
 					headers:{
 						"Content-Type":"application/json"
@@ -30,7 +32,30 @@ function SearchParty(){
 				throw new Error("something went Wrong");
 			}
 			setResult(await response.json());
-			console.log(result);
+			console.log(query);
+			setLoading(0);
+		}catch(error){
+			console.log("ERROR:",error);
+		}finally{
+			setLoading(0);
+		}
+	};
+	const handleSearch = async (e) => {
+		setQuery(e.target.value);
+		const url = selectedValue === "SHIPPER" ? `http://localhost:8080/api/shipper/${e.target.value}` : `http://localhost:8080/api/consignee/${e.target.value}`;
+		try{
+			setLoading(1);
+			const response = await fetch(`${url}`,{
+					method:"GET",
+					headers:{
+						"Content-Type":"application/json"
+					},
+			});
+			if(!response.ok){
+				throw new Error("something went Wrong");
+			}
+			setResult(await response.json());
+			console.log(query);
 			setLoading(0);
 		}catch(error){
 			console.log("ERROR:",error);
@@ -49,9 +74,10 @@ function SearchParty(){
 		<TextField fullWidth label="SEARCH COMPANY NAME" id="fullWidth" sx={{
 				"& fieldset": {
 					border: "solid black 1px",
-				}, 
+				}
 			}}
 			onChange = {handleSearch}
+			value = {query}
 		/>
 		<div>
 		  <label>SHIPPER</label>
@@ -71,7 +97,7 @@ function SearchParty(){
 			slotProps={{ input: { 'aria-label': "CONSIGNEE" } }}
 		  />
 		</div>
-		 <Button variant="contained" type = "submit">
+		 <Button variant="contained" type = "submit" >
 					<i className="fa-solid fa-magnifying-glass"></i>
 					SEARCH
 		</Button>
