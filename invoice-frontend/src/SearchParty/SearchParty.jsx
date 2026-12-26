@@ -103,7 +103,7 @@ function SearchParty(){
 		</Button>
 		</Box>
 		{loading == 1 && <Animations/>}
-		{loading == 0 && <Data data = {result}/>}
+		{loading == 0 && <Data data = {result} party = {selectedValue} search = {query}/>}
 	</>
 	);
 }
