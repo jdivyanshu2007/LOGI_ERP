@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+    <id>dbeaver</id>
+    <metadata_license>CC0-1.0</metadata_license>
+    <project_license>ASL 2.0</project_license>
+    <name>DBeaver Community</name>
+    <summary>Universal Database Manager and SQL Client</summary>
+    <description>
+        <p>
+            Universal Database Manager and SQL Client
+        </p>
+    </description>
+    <url type="homepage">https://dbeaver.io/</url>
+    <screenshots>
+        <screenshot type="default">
+            <image>https://dbeaver.io/product/dbeaver-ss-classic.png</image>
+            <caption>General UI</caption>
+        </screenshot>
+        <screenshot>
+            <image>https://dbeaver.io/product/dbeaver-ss-erd.png</image>
+            <caption>Diagrams</caption>
+        </screenshot>
+    </screenshots>
+    <developer_name>DBeaver Corp</developer_name>
+</component>
