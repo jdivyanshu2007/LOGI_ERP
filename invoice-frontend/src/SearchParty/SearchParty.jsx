@@ -1,0 +1,84 @@
+import TextField from '@mui/material/TextField';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import DeleteIcon from '@mui/icons-material/Delete';
+import SendIcon from '@mui/icons-material/Send';
+import Stack from '@mui/material/Stack';
+import Animations from "../Animations";
+import Data from "../Data"
+import Radio from '@mui/material/Radio';
+import {useState} from "react";
+import { DataGrid, GridCell } from '@mui/x-data-grid';
+import Paper from '@mui/material/Paper';
+function SearchParty(){
+	const [selectedValue, setSelectedValue] = useState("SHIPPER");
+	const [loading,setLoading] = useState(0);
+	const [result,setResult] = useState([]);
+	const handleChange = (event) => {
+		setSelectedValue(event.target.value);
+	};
+	const handleSearch = async (e) => {
+		try{
+			setLoading(1);
+			const response = await fetch(`http://localhost:8080/api/shipper/${e.target.value}`,{
+					method:"GET",
+					headers:{
+						"Content-Type":"application/json"
+					},
+			});
+			if(!response.ok){
+				throw new Error("something went Wrong");
+			}
+			setResult(await response.json());
+			console.log(result);
+			setLoading(0);
+		}catch(error){
+			console.log("ERROR:",error);
+		}
+		
+	};
+	return(
+	<>
+		<Box
+		  component="form"
+		  sx={{ '& > :not(style)': { m: 1, width: '90%' ,display:"flex"} }}
+		  noValidate
+		  autoComplete="off"
+		>
+		<h1>SEARCH CONSIGNEE/SHIPPER</h1>
+		<TextField fullWidth label="SEARCH COMPANY NAME" id="fullWidth" sx={{
+				"& fieldset": {
+					border: "solid black 1px",
+				}, 
+			}}
+			onChange = {handleSearch}
+		/>
+		<div>
+		  <label>SHIPPER</label>
+		  <Radio
+			checked={selectedValue === "SHIPPER"}
+			onChange={handleChange}
+			value="SHIPPER"
+			name="radio-buttons"
+			slotProps={{ input: { 'aria-label': "SHIPPER" } }}
+		  />
+		  <label>CONSIGNEE</label>
+		  <Radio
+			checked={selectedValue === "CONSIGNEE"}
+			onChange={handleChange}
+			value="CONSIGNEE"
+			name="radio-buttons"
+			slotProps={{ input: { 'aria-label': "CONSIGNEE" } }}
+		  />
+		</div>
+		 <Button variant="contained" type = "submit">
+					<i className="fa-solid fa-magnifying-glass"></i>
+					SEARCH
+		</Button>
+		</Box>
+		{loading == 1 && <Animations/>}
+		{loading == 0 && <Data data = {result}/>}
+	</>
+	);
+}
+export default SearchParty;
