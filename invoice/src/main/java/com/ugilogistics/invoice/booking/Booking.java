@@ -1,7 +1,10 @@
 package com.ugilogistics.invoice.booking;
+import com.ugilogistics.invoice.shipper.Shipper;
+import com.ugilogistics.invoice.consignee.Consignee;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Column;
 import lombok.Data;
 import java.util.Date;
@@ -9,15 +12,15 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import java.time.LocalDate;
-import java.persistence.GeneratedValue;
-import java.persistence.GenerationType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 
 @Entity
 @Data
 public class Booking{
 	@Id
-	@GeneratedValue(strategy = 	GenerationType.IDENTITY);
-	private int id;
+	@GeneratedValue(strategy = 	GenerationType.IDENTITY)
+	private Long id;
 
 	private int jobNo;
 	
@@ -49,7 +52,7 @@ public class Booking{
 	private double volume;
 	
 	@Column(nullable = true)
-	private double volumeWeight;
+	private Double volumeWeight;
 	
 	@Column(nullable = true)
 	private Double taxableWeight;

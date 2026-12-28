@@ -1,4 +1,4 @@
-package com.ugilogisics.invoice.booking 
+package com.ugilogistics.invoice.booking;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import lombok.Data;
@@ -7,7 +7,7 @@ import java.time.LocalDate;
 @Entity
 class Carrier{
 	@Id
-	private int id;
+	private Long id;
 	private String vesselOrFlightOrTransportName;
 	private String carrierName;
 	private LocalDate etd;
