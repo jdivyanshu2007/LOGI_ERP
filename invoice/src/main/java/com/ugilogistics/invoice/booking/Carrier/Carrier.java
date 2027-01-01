@@ -5,6 +5,7 @@ import lombok.Data;
 import java.time.LocalDate;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
 @Data
 @Entity
 public class Carrier{
@@ -12,7 +13,8 @@ public class Carrier{
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	String vesselFlightNo;
-	private String vesselOrFlightOrTransportName;
+	@Column(name = "vessel_or_flight_or_transport_name")
+	private String vesselFlightTransportName;
 	private String carrierName;
 	private LocalDate etd;
 	private LocalDate eta;

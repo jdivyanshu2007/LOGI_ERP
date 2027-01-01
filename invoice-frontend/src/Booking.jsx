@@ -8,61 +8,36 @@ import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import styles from "./Booking.module.css";
 import {useState} from "react";
+import {useEffect} from "react";
+import Data from "./Data.jsx"
+import Autocomplete from '@mui/material/Autocomplete';
  
-const Carrier = [
-  {
-    value: 'USD',
-    label: 'Carrier1',
-  },
-  {
-    value: 'EUR',
-    label: 'Carrier2',
-  },
-  {
-    value: 'BTC',
-    label: 'Carrier3',
-  },
-  {
-    value: 'JPY',
-    label: 'Carrier4',
-  },
+const columns = [
+    { field: 'carrierName', headerName: 'Carrier Name', width: 170 },
+    { field: 'eta', headerName: 'ETA', width: 170 },
+    { field: 'etd', headerName: 'ETD', width: 170 },
+    { field: 'id', headerName: 'ID', width: 100 },
+    { field: 'placeOfDelivery', headerName: 'Place Of Delivery', width: 200 },
+    { field: 'portOfArrival', headerName: 'Port Of Arrival', width: 170 },
+    { field: 'portOfDeparture', headerName: 'Port Of Departure', width: 170 },
+    { field: 'vesselFlightNo', headerName: 'Vessel / Flight No', width: 170 },
+    { field: 'vesselFlightTransportName', headerName: 'Vessel / Flight Name', width: 200 },
+    {
+        field: 'actions',
+        headerName: 'Actions',
+        width: 200,
+        renderCell: (params) => (
+            <>
+                <button onClick={() => handleDelete(params.row.id)}>
+                    <i className="fa-solid fa-trash-can"></i>
+                </button>
+                <button>
+                    <i className="fa-solid fa-pen-to-square"></i>
+                </button>
+            </>
+        )
+    }
 ];
-const Shipper = [
-  {
-    value: 'USD',
-    label: 'Shipper1',
-  },
-  {
-    value: 'EUR',
-    label: 'Shipper2',
-  },
-  {
-    value: 'BTC',
-    label: 'Shipper2',
-  },
-  {
-    value: 'JPY',
-    label: 'Shipper4',
-  },
-];
-const Consignee = [
-  {
-    value: 'USD',
-    label: 'Consignee1',
-  },
-  {
-    value: 'EUR',
-    label: 'Consignee2',
-  },
-  {
-    value: 'BTC',
-    label: 'Consignee3',
-  },
-  {
-    value: 'JPY',
-    label: 'Consignee4',
-  },
-]
 const Mode = [
   {
     value: 'AIR',
@@ -91,8 +66,69 @@ const Scope = [
     label: 'EXPORT',
   }
 ]
-
 function Booking(){
+	const[shipper,setShipper] = useState([]);
+	const[consignee,setConsignee] = useState([]);
+	const[carrier,setCarrier] = useState([]);
+	const[tableData,setTableData] = useState({
+		vesselOrFlightOrTransportName:"",
+		vesselFlightNo:"",
+		carrierName:"",
+		portOfDeparture:"",
+		portOfArrival:"",
+		placeOfDelivery:"",
+		etd:"",
+		eta:""
+	});
+	const[row,setRow] = useState([]);
+	useEffect(()=>{
+		const fetchShipper = async () => {
+			try{
+				let shipperData = await fetch("http://localhost:8080/api/shipper")
+				let consigneeData = await fetch("http://localhost:8080/api/consignee")
+				let carrierData = await fetch("http://localhost:8080/api/carrier")
+				if(!shipperData.ok){
+					throw Error("shipper api is not working");
+				}
+				if(!consigneeData.ok){
+					throw Error("shipper api is not working");
+				}
+				if(!carrierData.ok){
+					throw Error("carrier api not working");
+				}
+				shipperData = await shipperData.json();
+				consigneeData = await consigneeData.json();
+				carrierData = await carrierData.json();
+				setShipper(shipperData);
+				setConsignee(consigneeData);
+				setCarrier(carrierData);
+			}catch(error){
+				alert(error)
+				alert(error)
+			}
+		}
+		fetchShipper();
+	},[]
+	)
+	const  handleChange = async (newValue) => {
+		console.log(`http://localhost:8080/api/carrier/${newValue.vesselFlightTransportName}`);
+		try{
+			const response = await fetch(`http://localhost:8080/api/carrier/${newValue.vesselFlightTransportName}`,{
+					method:"GET",
+					headers:{
+						"Content-Type":"application/json"
+					}
+			});
+			setRow(await response.json());
+			console.log(await response);
+			if(!response.ok){
+				throw Error("its an error");
+			}
+
+		}catch(error){
+			alert(error);
+		}
+	}
 	return(
 		<>
 			<div className = {styles.block}>
@@ -103,51 +139,50 @@ function Booking(){
 			  component="form"
 			  sx={{ '& > :not(style)': { m: 1, width: '25ch' } }}
 			  noValidate
-			  autoComplete="off"
+			  autoComplete="on"
 			>
-				<TextField
-				  id="SHIPPER_SELECT"
-				  select
-				  label="Select"
-				  defaultValue="EUR"
-				  helperText="Please Select Shipper"
-				  variant="filled"
-				>
-				  {Shipper.map((option) => (
-					<MenuItem key={option.value} value={option.value}>
-					  {option.label}
-					</MenuItem>
-				  ))}
-				</TextField>
-				
-				<TextField
-				  id="CONSIGNEE_SELECT"
-				  select
-				  label="Select"
-				  defaultValue="EUR"
-				  helperText="Please Select Consignee"
-				  variant="filled"
-				>
-				  {Consignee.map((option) => (
-					<MenuItem key={option.value} value={option.value}>
-					  {option.label}
-					</MenuItem>
-				  ))}
-				</TextField>
-				<TextField
-				  id="CONSIGNEE_sELECT"
-				  select
-				  label="Select"
-				  defaultValue="EUR"
-				  helperText="Notify Party"
-				  variant="filled"
-				>
-				  {Consignee.map((option) => (
-					<MenuItem key={option.value} value={option.value}>
-					  {option.label}
-					</MenuItem>
-				  ))}
-				</TextField>
+				<Autocomplete
+					options={shipper}
+					getOptionLabel={(option) => option.company || ""}
+					sx={{ width: '25ch', display: 'inline-flex', m: 1 }}
+					renderInput={(params) => (
+						<TextField
+							{...params}
+							label="Shipper"
+							helperText="Please Select Shipper"
+							variant="filled"
+						/>
+					)}
+				/>
+				<Autocomplete
+					id="CONSIGNEE_SELECT"
+					options={consignee}
+					getOptionLabel={(option) => option.company || ""}
+					sx={{ width: '25ch', display: 'inline-flex', m: 1 }}
+					renderInput={(params) => (
+						<TextField
+							{...params}
+							label="Consignee"
+							helperText="Please Select Consignee"
+							variant="filled"
+						/>
+					)}
+				/>
+
+				<Autocomplete
+					id="CONSIGNEE_SELECT_NOTIFY"
+					options={consignee}
+					getOptionLabel={(option) => option.company || ""}
+					sx={{ width: '25ch', display: 'inline-flex', m: 1 }}
+					renderInput={(params) => (
+						<TextField
+							{...params}
+							label="Notify Party"
+							helperText="Please Select Notify Party"
+							variant="filled"
+						/>
+					)}
+				/>
 				<TextField
 				  id="MODE_SELECT"
 				  select
@@ -201,20 +236,27 @@ function Booking(){
 				
 				<br/>
 				
-				<TextField
-				  id="CARRIER_SELECT"
-				  select
-				  label= "select"
-				  defaultValue="EUR"
-				  helperText="Please Select Vessel"
-				  variant="filled"
-				>
-				  {Carrier.map((option) => (
-					<MenuItem key={option.value} value={option.value}>
-					  {option.label}
-					</MenuItem>
-				  ))}
-				</TextField>
+
+				<Autocomplete
+					id="CARRIER_SELECT"
+					options={carrier}
+					getOptionLabel={(option) => option.vesselFlightTransportName || ""}
+					sx={{ width: '25ch', display: 'inline-flex', m: 1 }}
+					    onChange={(event, newValue) => {
+							if (newValue) {
+								handleChange(newValue);
+							}
+					}}
+					renderInput={(params) => (
+						<TextField
+							{...params}
+							label="VESSEL"
+							helperText="Please Select VESSEL"
+							variant="filled"
+							onChange = {handleChange}
+						/>
+					)}
+				/>
 				
 				<TextField label = "Vessel / Flight No"  helperText = "Vessel / Flight / Transport No" disabled = {true}/>
 				<TextField label = "Carrier Name"  helperText = "Carrier Name" disabled = {true}/>
@@ -244,6 +286,8 @@ function Booking(){
 				<Button variant="contained" sx = {{width:"47px" , height:"55px"}}>Submit</Button>
 
 			</Box>
+			
+			<Data data = {row} columns = {columns}/>
 
 		</>
 	);

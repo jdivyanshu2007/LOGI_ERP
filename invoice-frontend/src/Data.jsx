@@ -1,7 +1,7 @@
 import { DataGrid, GridCell } from '@mui/x-data-grid';
 import Paper from '@mui/material/Paper';
 import {useState} from "react";
-function Data({data,party,search,columns,row}){
+function Data({data,columns}){
 	const paginationModel = { page: 0, pageSize: 5 };
 	return(
 		<Paper sx={{ height: 400, width: '100%' }}>
