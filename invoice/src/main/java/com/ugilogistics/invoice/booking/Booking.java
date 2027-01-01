@@ -14,6 +14,8 @@ import jakarta.persistence.PreUpdate;
 import java.time.LocalDate;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.JoinColumn;
+import com.ugilogistics.invoice.booking.Carrier.Carrier;
 
 @Entity
 @Data
@@ -72,7 +74,7 @@ public class Booking{
 	@PrePersist
 	@PreUpdate
 	public void generateTaxableWeight(){
-		if(mode == Mode.AIR || mode == Mode.COURRIER){
+		if(mode == Mode.AIR || mode == Mode.COURIER){
 			this.volumeWeight = volume/0.006;
 			this.taxableWeight = Math.max(volumeWeight,grossWeight);
 		}else{
